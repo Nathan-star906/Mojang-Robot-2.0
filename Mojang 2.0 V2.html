@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard Robotique</title>
+    <style>
+        :root {
+            --accent-color: #00ffff;
+            --bg-color: #050510;
+            --card-bg: #141428;
+            --text-color: #f4f4f4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #1b1b3a 0, #050510 45%, #000 100%);
+            color: var(--text-color);
+            min-height: 100vh;
+        }
+
+        h1, h2, h3 {
+            margin-top: 0;
+        }
+
+        a {
+            color: var(--accent-color);
+        }
+
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px 16px 40px;
+        }
+
+        /* HEADER AVEC YEUX ROBOTIQUES */
+        .header {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .robot-eyes-container {
+            position: relative;
+            background: linear-gradient(145deg, #050510, #181830);
+            border-radius: 20px;
+            padding: 24px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.15),
+                inset 0 0 18px rgba(0, 0, 0, 0.8);
+        }
+
+        .robot-face {
+            display: flex;
+            align-items: center;
+            gap: 32px;
+        }
+
+        .eye {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0, #d0d0ff 20%, #202040 65%, #050510 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow:
+                0 0 12px rgba(255, 255, 255, 0.15),
+                0 0 25px rgba(0, 255, 255, 0.45);
+            overflow: hidden;
+        }
+
+        .eye::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.4);
+        }
+
+        .pupil {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #ffffff 0, #b0d9ff 25%, #000822 65%, #000 100%);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.7);
+            position: relative;
+            transition: transform 0.06s linear;
+        }
+
+        .pupil::after {
+            content: "";
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .eye-glow {
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.18), transparent 70%);
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        .robot-mouth {
+            width: 120px;
+            height: 30px;
+            border-radius: 14px;
+            background: linear-gradient(180deg, #050510, #181830);
+            box-shadow:
+                inset 0 0 8px rgba(0, 0, 0, 0.8),
+                0 0 10px rgba(0, 255, 255, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 10px;
+            gap: 6px;
+        }
+
+        .mouth-led {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+            background: rgba(0, 255, 255, 0.15);
+            box-shadow: 0 0 4px rgba(0, 255, 255, 0.4);
+        }
+
+        .mouth-led.active {
+            background: var(--accent-color);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.9);
+        }
+
+        .theme-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 14px;
+            align-items: flex-start;
+        }
+
+        .theme-controls-row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .theme-controls input[type="color"] {
+            border-radius: 6px;
+            border: none;
+            width: 40px;
+            height: 26px;
+            padding: 0;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        .theme-controls label {
+            opacity: 0.9;
+        }
+
+        .subtitle {
+            font-size: 13px;
+            opacity: 0.7;
+            text-align: center;
+        }
+
+        /* ONGLET NAVIGATION */
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(10, 10, 25, 0.7);
+            color: var(--text-color);
+            padding: 8px 14px;
+            border-radius: 999px;
+            cursor: pointer;
+            font-size: 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s, border-color 0.2s, transform 0.1s, box-shadow 0.2s;
+        }
+
+        .tab-btn span {
+            font-size: 16px;
+        }
+
+        .tab-btn.active {
+            background: var(--accent-color);
+            border-color: var(--accent-color);
+            color: #020209;
+            box-shadow: 0 0 14px rgba(0, 255, 255, 0.7);
+            transform: translateY(-1px);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: rgba(10, 10, 25, 0.92);
+            border-radius: 16px;
+            padding: 16px 18px 18px;
+            box-shadow:
+                0 0 18px rgba(0, 0, 0, 0.7),
+                0 0 18px rgba(0, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .card h2 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .card h2 span {
+            font-size: 22px;
+        }
+
+        .card small {
+            opacity: 0.75;
+            font-size: 12px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1.1fr 1.2fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 850px) {
+            .robot-eyes-container {
+                flex-direction: column;
+                gap: 20px;
+            }
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* FORMULAIRES */
+
+        .field-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+
+        .field-group label {
+            margin-bottom: 3px;
+            opacity: 0.85;
+        }
+
+        .field-group input,
+        .field-group textarea,
+        .field-group select {
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(5, 5, 22, 0.95);
+            color: var(--text-color);
+            font-size: 14px;
+        }
+
+        .field-group textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+
+        .field-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .field-row .field-group {
+            flex: 1 1 140px;
+        }
+
+        button.primary {
+            padding: 7px 14px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            background: var(--accent-color);
+            color: #020209;
+            font-weight: 600;
+            box-shadow: 0 0 12px rgba(0, 255, 255, 0.8);
+            margin-top: 4px;
+        }
+
+        button.primary:active {
+            transform: translateY(1px);
+            box-shadow: 0 0 6px rgba(0, 255, 255, 0.7);
+        }
+
+        button.secondary {
+            padding: 6px 11px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: transparent;
+            color: var(--text-color);
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .note {
+            font-size: 11px;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .status {
+            font-size: 13px;
+            margin-top: 6px;
+            min-height: 18px;
+        }
+
+        .status.error {
+            color: #ff7a7a;
+        }
+
+        .status.success {
+            color: #7affb0;
+        }
+
+        /* METEO */
+
+        .weather-output {
+            margin-top: 8px;
+            font-size: 14px;
+            line-height: 1.4;
+        }
+
+        /* CHATGPT */
+
+        .chat-output {
+            margin-top: 10px;
+            border-radius: 8px;
+            padding: 8px 10px;
+            background: rgba(5, 5, 22, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-height: 260px;
+            overflow: auto;
+            font-size: 13px;
+            white-space: pre-wrap;
+        }
+
+        /* JEUX COMMUNS */
+
+        .game-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .game-controls {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            font-size: 13px;
+        }
+
+        .game-status {
+            font-size: 14px;
+            min-height: 18px;
+        }
+
+        /* MORPION */
+
+        .tictactoe-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 70px);
+            grid-template-rows: repeat(3, 70px);
+            gap: 4px;
+            justify-content: center;
+        }
+
+        .tictactoe-cell {
+            width: 70px;
+            height: 70px;
+            border-radius: 10px;
+            background: rgba(5, 5, 22, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 32px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.15);
+        }
+
+        .tictactoe-cell.disabled {
+            cursor: default;
+            opacity: 0.7;
+        }
+
+        /* PUISSANCE 4 */
+
+        .connect4-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 52px);
+            grid-template-rows: repeat(6, 52px);
+            gap: 4px;
+            justify-content: center;
+            margin-top: 6px;
+        }
+
+        .connect4-cell {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 20%, #1a1a40, #040412 70%);
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.15);
+            position: relative;
+            cursor: pointer;
+        }
+
+        .connect4-piece {
+            position: absolute;
+            inset: 5px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 20%, #ffffff, #cccccc 20%, #ff4141 60%, #600000 100%);
+            box-shadow: 0 0 10px rgba(255, 65, 65, 0.7);
+        }
+
+        .connect4-piece.player2 {
+            background: radial-gradient(circle at 30% 20%, #ffffff, #ddddff 20%, #ffd633 60%, #8a5a00 100%);
+            box-shadow: 0 0 10px rgba(255, 214, 51, 0.7);
+        }
+
+        .connect4-cell.disabled {
+            cursor: default;
+        }
+
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- HEADER ROBOTIQUE -->
+    <div class="header">
+        <div class="robot-eyes-container">
+            <div class="robot-face">
+                <div class="eye">
+                    <div class="eye-glow"></div>
+                    <div class="pupil"></div>
+                </div>
+                <div class="eye">
+                    <div class="eye-glow"></div>
+                    <div class="pupil"></div>
+                </div>
+                <div class="robot-mouth">
+                    <div class="mouth-led active"></div>
+                    <div class="mouth-led"></div>
+                    <div class="mouth-led"></div>
+                    <div class="mouth-led active"></div>
+                    <div class="mouth-led"></div>
+                    <div class="mouth-led active"></div>
+                </div>
+            </div>
+            <div class="theme-controls">
+                <div><strong>Tableau de bord robotique</strong></div>
+                <div class="theme-controls-row">
+                    <label for="accentColor">Couleur des yeux / thème :</label>
+                    <input type="color" id="accentColor" value="#00ffff">
+                </div>
+                <div class="theme-controls-row">
+                    <label for="bgColor">Couleur de fond :</label>
+                    <input type="color" id="bgColor" value="#050510">
+                </div>
+                <div class="note">
+                    Les clés API que tu entres restent uniquement dans ton navigateur.
+                    Évite de les partager publiquement.
+                </div>
+            </div>
+        </div>
+        <div class="subtitle">
+            Change la couleur des yeux, puis navigue entre météo, ChatGPT, morpion et puissance 4.
+        </div>
+    </div>
+
+    <!-- ONGLET NAV -->
+    <div class="tabs">
+        <button class="tab-btn active" data-tab="meteo"><span>☁️</span>Météo</button>
+        <button class="tab-btn" data-tab="chatgpt"><span>🤖</span>ChatGPT</button>
+        <button class="tab-btn" data-tab="morpion"><span>❌</span>Morpion</button>
+        <button class="tab-btn" data-tab="puissance4"><span>🟡</span>Puissance 4</button>
+    </div>
+
+    <!-- METEO -->
+    <div id="meteo" class="tab-content active">
+        <div class="card">
+            <h2><span>☁️</span>Météo</h2>
+            <small>Utilise l’API OpenWeatherMap (mode simple).</small>
+
+            <div class="grid-2" style="margin-top: 12px;">
+                <div>
+                    <div class="field-row">
+                        <div class="field-group">
+                            <label for="weatherCity">Ville</label>
+                            <input type="text" id="weatherCity" placeholder="ex: Paris">
+                        </div>
+                        <div class="field-group">
+                            <label for="weatherApiKey">Clé API OpenWeatherMap</label>
+                            <input type="password" id="weatherApiKey" placeholder="ta_clé_secrète">
+                            <div class="note">
+                                Récupère une clé sur openweathermap.org (API Current Weather).
+                            </div>
+                        </div>
+                    </div>
+                    <button class="primary" id="btnWeather">Obtenir la météo</button>
+                    <div id="weatherStatus" class="status"></div>
+                </div>
+                <div>
+                    <h3 style="margin: 0 0 4px;">Résultat</h3>
+                    <div id="weatherOutput" class="weather-output">
+                        Aucune donnée pour le moment.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CHATGPT -->
+    <div id="chatgpt" class="tab-content">
+        <div class="card">
+            <h2><span>🤖</span>ChatGPT</h2>
+            <small>Appelle l’API OpenAI avec ta propre clé.</small>
+
+            <div class="grid-2" style="margin-top: 12px;">
+                <div>
+                    <div class="field-group">
+                        <label for="openaiApiKey">Clé API OpenAI</label>
+                        <input type="password" id="openaiApiKey" placeholder="sk-...">
+                        <div class="note">
+                            Ne partage jamais ta clé. Elle reste ici dans ton navigateur.
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label for="chatModel">Modèle</label>
+                        <select id="chatModel">
+                            <option value="gpt-4o-mini">gpt-4o-mini</option>
+                            <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+                            <option value="gpt-4.1">gpt-4.1</option>
+                        </select>
+                    </div>
+                    <div class="field-group">
+                        <label for="userPrompt">Message</label>
+                        <textarea id="userPrompt" placeholder="Pose une question ou lance une discussion..."></textarea>
+                    </div>
+                    <button class="primary" id="btnChat">Envoyer à ChatGPT</button>
+                    <div id="chatStatus" class="status"></div>
+                </div>
+                <div>
+                    <h3 style="margin: 0 0 4px;">Réponse</h3>
+                    <div id="chatOutput" class="chat-output">
+                        Pas encore de réponse.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MORPION -->
+    <div id="morpion" class="tab-content">
+        <div class="card">
+            <h2><span>❌</span>Morpion</h2>
+            <small>Choisis contre un bot ou à deux joueurs.</small>
+
+            <div class="game-wrapper" style="margin-top: 12px;">
+                <div class="game-controls">
+                    <div>
+                        <label for="tttMode">Mode :</label>
+                        <select id="tttMode">
+                            <option value="bot">Contre le bot</option>
+                            <option value="2p">2 joueurs</option>
+                        </select>
+                    </div>
+                    <button class="secondary" id="tttReset">Recommencer</button>
+                </div>
+                <div class="game-status" id="tttStatus"></div>
+                <div class="tictactoe-grid" id="tttGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PUISSANCE 4 -->
+    <div id="puissance4" class="tab-content">
+        <div class="card">
+            <h2><span>🟡</span>Puissance 4</h2>
+            <small>Mode bot ou 2 joueurs (IA simple aléatoire).</small>
+
+            <div class="game-wrapper" style="margin-top: 12px;">
+                <div class="game-controls">
+                    <div>
+                        <label for="c4Mode">Mode :</label>
+                        <select id="c4Mode">
+                            <option value="bot">Contre le bot</option>
+                            <option value="2p">2 joueurs</option>
+                        </select>
+                    </div>
+                    <button class="secondary" id="c4Reset">Recommencer</button>
+                </div>
+                <div class="game-status" id="c4Status"></div>
+                <div class="connect4-grid" id="c4Grid"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === THEME & YEUX ROBOTIQUES ===
+
+    const accentInput = document.getElementById('accentColor');
+    const bgInput = document.getElementById('bgColor');
+    const rootStyle = document.documentElement.style;
+
+    accentInput.addEventListener('input', () => {
+        rootStyle.setProperty('--accent-color', accentInput.value);
+    });
+
+    bgInput.addEventListener('input', () => {
+        rootStyle.setProperty('--bg-color', bgInput.value);
+        document.body.style.background =
+            `radial-gradient(circle at top, #1b1b3a 0, ${bgInput.value} 45%, #000 100%)`;
+    });
+
+    // Pupilles qui suivent la souris
+    const eyes = document.querySelectorAll('.eye');
+    const pupils = document.querySelectorAll('.pupil');
+
+    document.addEventListener('mousemove', (e) => {
+        eyes.forEach((eye, index) => {
+            const rect = eye.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+
+            const angleX = ((e.clientX - centerX) / rect.width) * 20;
+            const angleY = ((e.clientY - centerY) / rect.height) * 20;
+
+            const pupil = pupils[index];
+            pupil.style.transform = `translate(${angleX}px, ${angleY}px)`;
+        });
+    });
+
+    // Des LED qui clignotent
+    const mouthLeds = document.querySelectorAll('.mouth-led');
+    setInterval(() => {
+        mouthLeds.forEach(led => {
+            if (Math.random() < 0.3) {
+                led.classList.toggle('active');
+            }
+        });
+    }, 400);
+
+    // === ONGLET NAVIGATION ===
+
+    const tabButtons = document.querySelectorAll('.tab-btn');
+    const tabContents = document.querySelectorAll('.tab-content');
+
+    tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.tab;
+            tabButtons.forEach(b => b.classList.remove('active'));
+            tabContents.forEach(c => c.classList.remove('active'));
+
+            btn.classList.add('active');
+            document.getElementById(targetId).classList.add('active');
+        });
+    });
+
+    // === METEO (OpenWeatherMap) ===
+
+    const weatherCity = document.getElementById('weatherCity');
+    const weatherApiKey = document.getElementById('weatherApiKey');
+    const btnWeather = document.getElementById('btnWeather');
+    const weatherStatus = document.getElementById('weatherStatus');
+    const weatherOutput = document.getElementById('weatherOutput');
+
+    btnWeather.addEventListener('click', async () => {
+        const city = weatherCity.value.trim();
+        const key = weatherApiKey.value.trim();
+
+        if (!city || !key) {
+            weatherStatus.textContent = 'Merci de remplir la ville et la clé API.';
+            weatherStatus.className = 'status error';
+            return;
+        }
+
+        weatherStatus.textContent = 'Chargement...';
+        weatherStatus.className = 'status';
+
+        try {
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${encodeURIComponent(key)}&units=metric&lang=fr`;
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error('Erreur API (vérifie la clé ou le nom de ville).');
+            }
+            const data = await res.json();
+
+            const temp = data.main?.temp;
+            const feels = data.main?.feels_like;
+            const hum = data.main?.humidity;
+            const desc = data.weather?.[0]?.description;
+            const wind = data.wind?.speed;
+
+            weatherOutput.innerHTML =
+                `<strong>${data.name}</strong><br>` +
+                `${desc ? desc.charAt(0).toUpperCase() + desc.slice(1) : 'Description inconnue'}<br>` +
+                `Température : ${temp}°C (ressenti ${feels}°C)<br>` +
+                `Humidité : ${hum}%<br>` +
+                `Vent : ${wind} m/s`;
+            weatherStatus.textContent = 'Météo mise à jour.';
+            weatherStatus.className = 'status success';
+        } catch (err) {
+            weatherStatus.textContent = err.message || 'Erreur pendant la requête.';
+            weatherStatus.className = 'status error';
+        }
+    });
+
+    // === CHATGPT (OpenAI) ===
+
+    const openaiApiKey = document.getElementById('openaiApiKey');
+    const chatModel = document.getElementById('chatModel');
+    const userPrompt = document.getElementById('userPrompt');
+    const btnChat = document.getElementById('btnChat');
+    const chatStatus = document.getElementById('chatStatus');
+    const chatOutput = document.getElementById('chatOutput');
+
+    btnChat.addEventListener('click', async () => {
+        const key = openaiApiKey.value.trim();
+        const model = chatModel.value;
+        const prompt = userPrompt.value.trim();
+
+        if (!key || !prompt) {
+            chatStatus.textContent = 'Merci de remplir la clé API et le message.';
+            chatStatus.className = 'status error';
+            return;
+        }
+
+        chatStatus.textContent = 'Envoi en cours...';
+        chatStatus.className = 'status';
+
+        try {
+            const res = await fetch('https://api.openai.com/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': 'Bearer ' + key
+                },
+                body: JSON.stringify({
+                    model,
+                    messages: [
+                        { role: 'system', content: 'Tu es un assistant utile, qui répond en français.' },
+                        { role: 'user', content: prompt }
+                    ]
+                })
+            });
+
+            if (!res.ok) {
+                if (res.status === 401) {
+                    throw new Error('Clé API invalide ou refusée.');
+                }
+                throw new Error('Erreur OpenAI (' + res.status + ').');
+            }
+
+            const data = await res.json();
+            const content = data.choices?.[0]?.message?.content || '(Aucune réponse)';
+
+            chatOutput.textContent = content;
+            chatStatus.textContent = 'Réponse reçue.';
+            chatStatus.className = 'status success';
+        } catch (err) {
+            chatStatus.textContent = err.message || 'Erreur pendant la requête.';
+            chatStatus.className = 'status error';
+        }
+    });
+
+    // === MORPION ===
+
+    const tttGridElement = document.getElementById('tttGrid');
+    const tttStatus = document.getElementById('tttStatus');
+    const tttModeSelect = document.getElementById('tttMode');
+    const tttResetBtn = document.getElementById('tttReset');
+
+    let tttBoard = Array(9).fill(null);
+    let tttCurrent = 'X';
+    let tttGameOver = false;
+
+    function initTicTacToe() {
+        tttGridElement.innerHTML = '';
+        for (let i = 0; i < 9; i++) {
+            const cell = document.createElement('div');
+            cell.className = 'tictactoe-cell';
+            cell.dataset.index = i;
+            cell.addEventListener('click', onTttCellClick);
+            tttGridElement.appendChild(cell);
+        }
+        tttBoard.fill(null);
+        tttCurrent = 'X';
+        tttGameOver = false;
+        updateTttStatus();
+    }
+
+    function updateTttStatus(message) {
+        if (message) {
+            tttStatus.textContent = message;
+            return;
+        }
+        if (tttGameOver) return;
+        const mode = tttModeSelect.value;
+        if (mode === 'bot') {
+            tttStatus.textContent =
+                tttCurrent === 'X'
+                    ? 'À toi de jouer (X).'
+                    : 'Le bot joue (O)...';
+        } else {
+            tttStatus.textContent = `Tour de ${tttCurrent}.`;
+        }
+    }
+
+    function checkTttWinner(board) {
+        const wins = [
+            [0,1,2],[3,4,5],[6,7,8],
+            [0,3,6],[1,4,7],[2,5,8],
+            [0,4,8],[2,4,6]
+        ];
+        for (const [a,b,c] of wins) {
+            if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                return board[a];
+            }
+        }
+        if (board.every(Boolean)) return 'draw';
+        return null;
+    }
+
+    function renderTttBoard() {
+        const cells = tttGridElement.querySelectorAll('.tictactoe-cell');
+        cells.forEach((cell, idx) => {
+            cell.textContent = tttBoard[idx] || '';
+            cell.classList.toggle('disabled', tttGameOver || Boolean(tttBoard[idx]));
+        });
+    }
+
+    function onTttCellClick(e) {
+        const idx = Number(e.currentTarget.dataset.index);
+        if (tttGameOver || tttBoard[idx]) return;
+
+        const mode = tttModeSelect.value;
+
+        // Joueur humain joue toujours X. En mode 2p, O aussi humain.
+        tttBoard[idx] = tttCurrent;
+        renderTttBoard();
+
+        const winner = checkTttWinner(tttBoard);
+        if (winner) {
+            tttGameOver = true;
+            if (winner === 'draw') {
+                updateTttStatus('Match nul !');
+            } else {
+                updateTttStatus(`Le joueur ${winner} a gagné !`);
+            }
+            return;
+        }
+
+        if (mode === 'bot') {
+            // Bot = O
+            tttCurrent = tttCurrent === 'X' ? 'O' : 'X';
+            updateTttStatus();
+
+            setTimeout(() => {
+                if (tttGameOver) return;
+                const empty = tttBoard
+                    .map((v, i) => v ? null : i)
+                    .filter(v => v !== null);
+
+                if (empty.length === 0) return;
+                const choice = empty[Math.floor(Math.random() * empty.length)];
+                tttBoard[choice] = 'O';
+
+                renderTttBoard();
+                const w2 = checkTttWinner(tttBoard);
+                if (w2) {
+                    tttGameOver = true;
+                    if (w2 === 'draw') {
+                        updateTttStatus('Match nul !');
+                    } else {
+                        updateTttStatus('Le bot (O) a gagné !');
+                    }
+                } else {
+                    tttCurrent = 'X';
+                    updateTttStatus();
+                }
+            }, 400);
+        } else {
+            // 2 joueurs
+            tttCurrent = tttCurrent === 'X' ? 'O' : 'X';
+            updateTttStatus();
+        }
+    }
+
+    tttResetBtn.addEventListener('click', initTicTacToe);
+    tttModeSelect.addEventListener('change', initTicTacToe);
+    initTicTacToe();
+
+    // === PUISSANCE 4 ===
+
+    const c4GridElement = document.getElementById('c4Grid');
+    const c4Status = document.getElementById('c4Status');
+    const c4ModeSelect = document.getElementById('c4Mode');
+    const c4ResetBtn = document.getElementById('c4Reset');
+
+    const ROWS = 6;
+    const COLS = 7;
+    let c4Board = [];
+    let c4Current = 1;  // 1 = joueur 1 (rouge), 2 = joueur 2 / bot
+    let c4GameOver = false;
+
+    function initConnect4() {
+        c4Board = Array.from({ length: ROWS }, () => Array(COLS).fill(0));
+        c4GridElement.innerHTML = '';
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const cell = document.createElement('div');
+                cell.className = 'connect4-cell';
+                cell.dataset.row = r;
+                cell.dataset.col = c;
+                cell.addEventListener('click', () => onC4ColumnClick(c));
+                c4GridElement.appendChild(cell);
+            }
+        }
+        c4Current = 1;
+        c4GameOver = false;
+        updateC4Status();
+    }
+
+    function updateC4Status(message) {
+        if (message) {
+            c4Status.textContent = message;
+            return;
+        }
+        if (c4GameOver) return;
+
+        const mode = c4ModeSelect.value;
+        if (mode === 'bot') {
+            if (c4Current === 1) {
+                c4Status.textContent = 'À toi de jouer (rouge).';
+            } else {
+                c4Status.textContent = 'Le bot (jaune) réfléchit...';
+            }
+        } else {
+            c4Status.textContent =
+                c4Current === 1
+                    ? 'Tour du joueur rouge.'
+                    : 'Tour du joueur jaune.';
+        }
+    }
+
+    function dropPiece(board, col, player) {
+        for (let r = ROWS - 1; r >= 0; r--) {
+            if (board[r][col] === 0) {
+                board[r][col] = player;
+                return r;
+            }
+        }
+        return null;
+    }
+
+    function checkC4Winner(board) {
+        const directions = [
+            [1, 0], [0, 1], [1, 1], [1, -1]
+        ];
+
+        for (let r = 0; r < ROWS; r++) {
+            for (let c = 0; c < COLS; c++) {
+                const player = board[r][c];
+                if (!player) continue;
+
+                for (const [dr, dc] of directions) {
+                    let count = 1;
+                    for (let k = 1; k < 4; k++) {
+                        const nr = r + dr * k;
+                        const nc = c + dc * k;
+                        if (nr < 0 || nr >= ROWS || nc < 0 || nc >= COLS) break;
+                        if (board[nr][nc] === player) count++;
+                        else break;
+                    }
+                    if (count >= 4) return player;
+                }
+            }
+        }
+
+        if (board.every(row => row.every(cell => cell !== 0))) {
+            return 'draw';
+        }
+        return null;
+    }
+
+    function renderC4Board() {
+        const cells = c4GridElement.querySelectorAll('.connect4-cell');
+        cells.forEach(cell => {
+            const r = Number(cell.dataset.row);
+            const c = Number(cell.dataset.col);
+            cell.innerHTML = '';
+            const val = c4Board[r][c];
+            if (val !== 0) {
+                const piece = document.createElement('div');
+                piece.className = 'connect4-piece' + (val === 2 ? ' player2' : '');
+                cell.appendChild(piece);
+            }
+            cell.classList.toggle('disabled', c4GameOver);
+        });
+    }
+
+    function onC4ColumnClick(col) {
+        if (c4GameOver) return;
+
+        const mode = c4ModeSelect.value;
+
+        // On pose le jeton du joueur courant
+        const row = dropPiece(c4Board, col, c4Current);
+        if (row === null) {
+            // Colonne pleine
+            return;
+        }
+
+        renderC4Board();
+        const winner = checkC4Winner(c4Board);
+        if (winner) {
+            c4GameOver = true;
+            if (winner === 'draw') {
+                updateC4Status('Match nul !');
+            } else {
+                updateC4Status(
+                    winner === 1
+                        ? 'Le joueur rouge a gagné !'
+                        : (mode === 'bot' ? 'Le bot (jaune) a gagné !' : 'Le joueur jaune a gagné !')
+                );
+            }
+            return;
+        }
+
+        if (mode === 'bot') {
+            // Tour du bot
+            c4Current = 2;
+            updateC4Status();
+
+            setTimeout(() => {
+                if (c4GameOver) return;
+                // bot simple : choisit une colonne aléatoire non pleine
+                const validCols = [];
+                for (let c = 0; c < COLS; c++) {
+                    if (c4Board[0][c] === 0) validCols.push(c);
+                }
+                if (validCols.length === 0) return;
+                const botCol = validCols[Math.floor(Math.random() * validCols.length)];
+                const botRow = dropPiece(c4Board, botCol, 2);
+                if (botRow === null) return;
+
+                renderC4Board();
+                const w2 = checkC4Winner(c4Board);
+                if (w2) {
+                    c4GameOver = true;
+                    if (w2 === 'draw') {
+                        updateC4Status('Match nul !');
+                    } else {
+                        updateC4Status('Le bot (jaune) a gagné !');
+                    }
+                } else {
+                    c4Current = 1;
+                    updateC4Status();
+                }
+            }, 500);
+        } else {
+            // 2 joueurs
+            c4Current = c4Current === 1 ? 2 : 1;
+            updateC4Status();
+        }
+    }
+
+    c4ResetBtn.addEventListener('click', initConnect4);
+    c4ModeSelect.addEventListener('change', initConnect4);
+    initConnect4();
+</script>
+</body>
+</html>
